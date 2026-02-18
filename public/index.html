@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="G7 - 害悪7並べ マルチプレイヤーカードゲーム">
+  <title>G7 - 害悪7並べ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========== LOBBY ========== -->
+  <div id="lobbyScreen" class="screen">
+    <div class="title-container">
+      <div class="title-main">G7</div>
+      <div class="title-sub">害悪7並べ</div>
+    </div>
+    <div class="lobby-panel">
+      <h2>ロビー</h2>
+      <div class="input-group">
+        <label>プレイヤー名</label>
+        <input type="text" id="playerNameInput" placeholder="名前を入力..." maxlength="12">
+      </div>
+      <button class="btn btn-primary" id="createRoomBtn">ルームを作成</button>
+      <div class="divider">または</div>
+      <div class="join-row">
+        <input type="text" id="roomIdInput" placeholder="ルームID" maxlength="6" style="text-transform:uppercase">
+        <button class="btn btn-secondary" id="joinRoomBtn">参加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== WAITING ROOM ========== -->
+  <div id="waitingScreen" class="screen hidden">
+    <div class="waiting-panel">
+      <div class="room-header">
+        <h2>ルーム</h2>
+        <div class="room-id-display">
+          <span id="roomIdDisplay"></span>
+          <button class="copy-btn" id="copyRoomIdBtn">📋 コピー</button>
+        </div>
+      </div>
+
+      <ul class="players-list" id="playersList"></ul>
+
+      <div class="rules-section" id="rulesSection">
+        <h3>ルール設定</h3>
+        <div class="rules-group">
+          <label class="rules-label">使用スート</label>
+          <div class="checkbox-grid" id="suitCheckboxes">
+            <label class="checkbox-item suit-hearts"><input type="checkbox" data-suit="hearts" checked> ♥</label>
+            <label class="checkbox-item suit-diamonds"><input type="checkbox" data-suit="diamonds" checked> ♦</label>
+            <label class="checkbox-item suit-clubs"><input type="checkbox" data-suit="clubs" checked> ♣</label>
+            <label class="checkbox-item suit-spades"><input type="checkbox" data-suit="spades" checked> ♠</label>
+          </div>
+        </div>
+        <div class="rules-group">
+          <label class="rules-label">使用する数字（7は常に使用）</label>
+          <div class="checkbox-grid" id="rankCheckboxes">
+            <label class="checkbox-item"><input type="checkbox" data-rank="A" checked> A</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="2" checked> 2</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="3" checked> 3</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="4" checked> 4</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="5" checked> 5</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="6" checked> 6</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="8" checked> 8</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="9" checked> 9</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="10" checked> 10</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="J" checked> J</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="Q" checked> Q</label>
+            <label class="checkbox-item"><input type="checkbox" data-rank="K" checked> K</label>
+          </div>
+        </div>
+        <div class="card-count-info" id="cardCountInfo"></div>
+      </div>
+
+      <div class="start-section">
+        <button class="btn btn-gold" id="startGameBtn" style="display:none">ゲーム開始</button>
+        <button class="btn btn-danger btn-small" id="leaveRoomBtn">退出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== GAME ========== -->
+  <div id="gameScreen" class="screen hidden">
+    <div class="game-container">
+      <div class="players-bar" id="playersBar"></div>
+      <div class="field-area" id="fieldArea">
+        <h3>場</h3>
+        <div class="field-suits" id="fieldSuits"></div>
+      </div>
+      <div class="hand-area">
+        <h3>手札 <span id="handCountLabel"></span></h3>
+        <div class="hand-cards" id="handCards"></div>
+      </div>
+      <div class="action-bar" id="actionBar">
+        <button class="btn btn-danger" id="passBtn" disabled>パス</button>
+        <button class="btn btn-secondary" id="cancelPassBtn" style="display:none">キャンセル</button>
+      </div>
+      <div class="pass-mode-info hidden" id="passModeInfo">伏せカードを1枚選んでください</div>
+    </div>
+
+    <!-- Your turn notification -->
+    <div class="your-turn-notify hidden" id="yourTurnNotify">あなたのターン！</div>
+
+    <!-- Pass overlay -->
+    <div class="pass-overlay hidden" id="passOverlay">
+      <div class="pass-text" id="passText"></div>
+    </div>
+  </div>
+
+  <!-- ========== RESULT ========== -->
+  <div id="resultScreen" class="screen hidden">
+    <div class="result-container">
+      <h2>結果</h2>
+      <div id="resultNotices"></div>
+      <div class="result-boxes" id="resultBoxes"></div>
+      <div class="cumulative-section">
+        <h3>累計ランキング</h3>
+        <table class="cumulative-table" id="cumulativeTable">
+          <thead><tr><th>順位</th><th>名前</th><th>累計得点</th></tr></thead>
+          <tbody id="cumulativeBody"></tbody>
+        </table>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-gold" id="rematchBtn">もう一度プレイ</button>
+        <button class="btn btn-secondary" id="backToLobbyBtn">ロビーに戻る</button>
+      </div>
+      <div class="rematch-status" id="rematchStatus"></div>
+    </div>
+  </div>
+
+  <!-- ========== CHAT BOX ========== -->
+  <div class="chat-box hidden" id="chatBox">
+    <div class="chat-header" id="chatHeader">
+      <span>💬 チャット</span>
+      <button class="chat-minimize-btn" id="chatMinBtn">−</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="メッセージ..." maxlength="200">
+      <button id="chatSendBtn">送信</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
