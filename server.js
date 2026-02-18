@@ -29,13 +29,13 @@ function cardValue(rank) {
 
 const SUIT_SYMBOLS = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
 const ALL_SUITS = ['hearts', 'diamonds', 'clubs', 'spades'];
-const ALL_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const RANK_ORDER = { 'A':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13 };
+const ALL_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const RANK_ORDER = { 'A': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13 };
 
 function defaultRules() {
   return {
     suits: { hearts: true, diamonds: true, clubs: true, spades: true },
-    ranks: { 'A':true,'2':true,'3':true,'4':true,'5':true,'6':true,'7':true,'8':true,'9':true,'10':true,'J':true,'Q':true,'K':true }
+    ranks: { 'A': true, '2': true, '3': true, '4': true, '5': true, '6': true, '7': true, '8': true, '9': true, '10': true, 'J': true, 'Q': true, 'K': true }
   };
 }
 
@@ -592,6 +592,6 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`G7 server running on http://localhost:${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`G7 server running on port ${PORT}`);
 });
